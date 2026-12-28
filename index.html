@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>杭州元旦 4 天 · 西湖到九溪</title>
+<meta name="description" content="杭州元旦 12.31–1.3 行程：灵隐、断桥、湖滨、净慈寺跨年；九溪十八涧、满觉陇、浴鹄湾、天目里与咖啡清单。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+/* ═══════════════════════════════════════════
+   Design System — edit :root to change theme
+   ═══════════════════════════════════════════ */
+:root {
+  --bg-primary:    #ffffff;
+  --bg-secondary:  #f5f5f7;
+  --bg-tertiary:   #fbfbfd;
+  --bg-grouped:    #f2f2f7;
+  --bg-elevated:   #ffffff;
+  --text-primary:   #1d1d1f;
+  --text-secondary: #86868b;
+  --text-tertiary:  #aeaeb2;
+  --accent:        #0071e3;
+  --accent-hover:  #0077ed;
+  --tint-red:    #ff3b30;
+  --tint-orange: #ff9500;
+  --tint-green:  #34c759;
+  --tint-blue:   #007aff;
+  --tint-purple: #af52de;
+  --tint-pink:   #ff2d55;
+  --separator:  rgba(60, 60, 67, .12);
+  --shadow-sm:  0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:  0 4px 14px rgba(0,0,0,.08);
+  --shadow-lg:  0 8px 30px rgba(0,0,0,.12);
+  --radius-sm:  8px;
+  --radius-md:  12px;
+  --radius-lg:  16px;
+  --radius-xl:  20px;
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+               "Helvetica Neue", "Arial", sans-serif;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.47059;
+  letter-spacing: -0.022em;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Map ── */
+#map { width: 100%; height: 40vh; min-height: 280px; position: sticky; top: 0; z-index: 100; }
+.locate-btn {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+  border: none; box-shadow: 0 1px 4px rgba(0,0,0,.18);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.locate-btn.active { color: #007aff; }
+@keyframes loc-pulse {
+  0%   { transform: scale(1); opacity: .55; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.loc-pulse {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: rgba(0,122,255,.25);
+  animation: loc-pulse 1.6s ease-out infinite;
+}
+
+/* ── Tabs ── */
+.tabs {
+  display: flex; gap: 6px; padding: 12px 16px 12px 16px; padding-right: max(16px, env(safe-area-inset-right, 16px)); overflow-x: auto; -webkit-overflow-scrolling: touch;
+  background: rgba(255,255,255,.85); -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px); position: sticky; top: 40vh; z-index: 99;
+  border-bottom: .5px solid var(--separator); scrollbar-width: none; scroll-padding-inline: 16px;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tabs::after { content: ''; flex: 0 0 6px; }
+.tab {
+  flex-shrink: 0; padding: 9px 13px; border-radius: 980px; border: none;
+  background: var(--bg-grouped); color: var(--text-secondary);
+  font-size: 13px; font-weight: 500; cursor: pointer; transition: all .25s ease;
+  white-space: nowrap; letter-spacing: -0.01em;
+}
+.tab:active { transform: scale(.96); }
+.tab.active { background: var(--accent); color: #fff; }
+
+/* ── Main content ── */
+.content { max-width: 680px; margin: 0 auto; padding: 16px 16px calc(24px + var(--safe-bottom)); }
+@media (min-width: 900px) { .content { max-width: 760px; } }
+
+/* ── Overview ── */
+.hero { text-align: center; padding: 28px 20px 20px; }
+.hero h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.25; text-wrap: balance; }
+@media (max-width: 400px) { .hero h1 { font-size: 23px; } .hero .subtitle { font-size: 15px; } }
+.hero .subtitle { font-size: 16px; color: var(--text-secondary); margin-top: 6px; font-weight: 400; text-wrap: balance; }
+
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.info-card { background: var(--bg-elevated); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow-sm); }
+.info-card .label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .02em; margin-bottom: 6px; }
+.info-card .value { font-size: 15px; font-weight: 600; line-height: 1.4; }
+
+/* ── Section headers ── */
+.section-head { font-size: 13px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .03em; padding: 20px 0 8px; }
+
+/* ── Day header ── */
+.day-head { padding: 20px 0 12px; }
+.day-head h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.day-head p { font-size: 15px; color: var(--text-secondary); margin-top: 2px; }
+
+/* ── Route bar ── */
+.route-bar { background: var(--bg-elevated); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 14px; box-shadow: var(--shadow-sm); font-size: 13px; color: var(--text-secondary); line-height: 1.7; white-space: pre-line; }
+.route-bar strong { color: var(--text-primary); }
+
+/* ── Timeline ── */
+.timeline { position: relative; padding-left: 24px; }
+.timeline::before { content: ''; position: absolute; left: 7px; top: 20px; bottom: 20px; width: 1.5px; background: var(--separator); }
+.tl-item { position: relative; margin-bottom: 10px; }
+.tl-dot { position: absolute; left: -20px; top: 18px; width: 10px; height: 10px; border-radius: 50%; z-index: 1; box-shadow: 0 0 0 3px var(--bg-secondary); }
+.tl-dot.food    { background: var(--tint-red); }
+.tl-dot.spot    { background: var(--tint-blue); }
+.tl-dot.hotel   { background: var(--tint-orange); }
+.tl-dot.drink   { background: var(--tint-purple); }
+.tl-dot.transport { background: var(--text-tertiary); }
+
+/* ── Card ── */
+.card { background: var(--bg-elevated); border-radius: var(--radius-md); padding: 14px 16px; box-shadow: var(--shadow-sm); transition: box-shadow .25s ease; cursor: pointer; }
+.card:active { box-shadow: var(--shadow-md); }
+.card .time { font-size: 12px; font-weight: 600; color: var(--text-tertiary); letter-spacing: .01em; }
+.card .name { font-size: 17px; font-weight: 600; margin: 2px 0 4px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; text-wrap: balance; }
+.day-list .card .name { font-size: 15px; }
+.card .desc { font-size: 14px; color: var(--text-secondary); line-height: 1.45; text-wrap: pretty; }
+
+/* Badge */
+.badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; }
+.badge.food   { background: rgba(255,59,48,.1);  color: var(--tint-red); }
+.badge.spot   { background: rgba(0,122,255,.1);  color: var(--tint-blue); }
+.badge.drink  { background: rgba(175,82,222,.1); color: var(--tint-purple); }
+.badge.hotel  { background: rgba(255,149,0,.12); color: var(--tint-orange); }
+.badge.transport { background: rgba(120,120,128,.12); color: var(--text-secondary); }
+
+/* Budget */
+.budget { display: inline-block; margin-top: 6px; padding: 3px 10px; background: var(--bg-grouped); border-radius: var(--radius-sm); font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+
+/* Payment */
+.pays { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.pay { font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: 600; }
+.pay.ok  { background: rgba(52,199,89,.1);  color: var(--tint-green); }
+.pay.no  { background: rgba(255,59,48,.08); color: var(--tint-red); }
+.pay.idk { background: rgba(255,149,0,.1);  color: var(--tint-orange); }
+
+/* Links row */
+.links { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 8px 14px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 600; border: none; cursor: pointer;
+  text-decoration: none !important; transition: filter .2s;
+}
+.btn:active { filter: brightness(.9); }
+.btn.nav    { background: var(--accent); color: #fff; }
+.btn.xhs    { background: #ff2442; color: #fff; }
+.btn.dp     { background: #ffa700; color: #fff; }
+.btn.rsv    { background: var(--tint-green); color: #fff; }
+
+/* Action Sheet */
+.as-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(0,0,0,.35); backdrop-filter: blur(2px);
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .25s;
+}
+.as-overlay.show { opacity: 1; pointer-events: auto; }
+.as-sheet {
+  width: 100%; max-width: 420px;
+  padding: 0 8px 34px;
+  transform: translateY(100%); transition: transform .3s cubic-bezier(.22,1,.36,1);
+}
+.as-overlay.show .as-sheet { transform: translateY(0); }
+.as-group {
+  background: rgba(255,255,255,.88); backdrop-filter: blur(20px);
+  border-radius: 14px; overflow: hidden; margin-bottom: 8px;
+}
+.as-group .as-item {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 16px; font-size: 18px; color: #007aff; font-weight: 500;
+  border: none; background: none; width: 100%; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.as-group .as-item + .as-item { border-top: .5px solid rgba(0,0,0,.12); }
+.as-group .as-item:active { background: rgba(0,0,0,.06); }
+.as-cancel { font-weight: 600; }
+
+/* Details — default open */
+.details {
+  margin-top: 10px; padding-top: 10px;
+  border-top: .5px solid var(--separator);
+  font-size: 13px; color: var(--text-secondary); line-height: 1.6;
+}
+.details.closed { display: none; }
+
+/* ── Overview day list ── */
+.day-list .card { margin-bottom: 8px; }
+.day-list .card .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+
+/* ── Payment summary ── */
+.pay-summary { background: var(--bg-elevated); border-radius: var(--radius-md); padding: 14px 16px; box-shadow: var(--shadow-sm); font-size: 13px; line-height: 1.7; margin-bottom: 10px; }
+.pay-summary h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.pay-summary .warn { color: var(--tint-red); }
+.pay-summary .ok-text { color: var(--tint-green); }
+
+/* ── Legend ── */
+.legend { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 0 2px; font-size: 13px; color: var(--text-secondary); }
+.urgent { border-left: 3px solid var(--tint-red); padding-left: 12px; }
+.nb { white-space: nowrap; }
+.legend-item { display: flex; align-items: center; gap: 5px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.sw { display:inline-block; width:11px; height:11px; border-radius:50%; margin:0 4px 0 7px; vertical-align:middle; }
+.lg-badge { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#3a3a3c; color:#fff; font-size:12px; font-weight:700; }
+.legend-item { white-space: nowrap; }
+
+/* ── Leaflet overrides ── */
+.leaflet-popup-content-wrapper { border-radius: var(--radius-md) !important; box-shadow: var(--shadow-lg) !important; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif !important; }
+.leaflet-popup-content { font-size: 14px !important; line-height: 1.5 !important; margin: 12px 14px !important; }
+.leaflet-popup-content a { color: var(--accent) !important; }
+.leaflet-popup-tip { background: #fff !important; }
+.leaflet-control-zoom a { width: 40px !important; height: 40px !important; line-height: 40px !important; font-size: 17px !important; border-radius: 10px !important; background: rgba(255,255,255,.85) !important; -webkit-backdrop-filter: blur(10px) !important; backdrop-filter: blur(10px) !important; border: .5px solid var(--separator) !important; color: var(--text-primary) !important; }
+.leaflet-control-zoom { border-radius: 12px !important; overflow: hidden; box-shadow: var(--shadow-md) !important; border: none !important; }
+.leaflet-control-attribution { font-size: 10px !important; opacity: .7; max-width: calc(100vw - 16px) !important; white-space: normal !important; }
+.leaflet-top.leaflet-right { right: calc(12px + env(safe-area-inset-right, 0px)) !important; top: 10px !important; }
+.leaflet-bottom.leaflet-right { right: calc(12px + env(safe-area-inset-right, 0px)) !important; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; }
+.leaflet-control-attribution { margin: 0 !important; }
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+<div class="tabs" id="tabs"></div>
+<div class="content" id="content"></div>
+
+<script>
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  REPLACE THIS SECTION — Hotel and Days data                 ║
+// ╚══════════════════════════════════════════════════════════════╝
+
+const HOTEL = { name: '千禧度假酒店（1.1–1.2 住）', lat: 30.19265, lng: 120.11031 };
+const HOTEL2 = { name: '西湖天地（12.31 住）', lat: 30.25002, lng: 120.15531 };
+
+const DAYS = [
+  { id: 0, label: '总览', color: '#0071e3', locations: [] },
+
+  { id: 1, label: '12.31', date: '12月31日 · 周四 · 工作日', title: '灵隐 → 断桥 → 湖滨 → 净慈寺跨年', color: '#ff9500', locations: [
+    { name: '灵隐飞来峰景区', lat: 30.242795, lng: 120.096799, type: 'spot', time: '07:30',
+      desc: '元旦前最后一个工作日，赶早进山最省事。灵隐寺 + 飞来峰造像一次走完，约 3 小时。',
+      budget: '免门票（原 75 元）· 需实名预约',
+      detail: '预约：微信 / 支付宝搜「杭州灵隐飞来峰」小程序，提前 7 日 08:00 放号（12.31 的号 12.24 08:00 已放），不接受当日预约，先去查余号。\n上午场 07:30–12:00；开放 07:30–17:30（17:00 停止入园）。\n名额：工作日 3.5 万 / 双休日 5 万 / 节假日 6.5 万。\n没约上就直接换成备选里的法喜寺。',
+      xhsKeyword: '灵隐寺 预约' },
+
+    { name: '知竹餐厅', lat: 30.241368, lng: 120.1012, type: 'food', time: '11:30',
+      desc: '天竺路 69 号，灵隐出来 1 km。冬天来一碗热汤面刚好，吃完正好往法喜寺走。',
+      detail: '天竺路 69 号，从灵隐寺步行约 15 分钟（1 km）。\n沿天竺路再往上 1 km 就是法喜寺，顺路。',
+      xhsKeyword: '知竹餐厅 天竺路' },
+
+    { name: '法喜寺（上天竺）', lat: 30.230114, lng: 120.089317, type: 'spot', time: '13:00',
+      desc: '天竺路 338 号，06:30–18:00，10 元。灵隐没约上就把它当主角。',
+      budget: '¥10',
+      detail: '上天竺法喜讲寺，天竺路 338 号，06:30–18:00。\n门票 10 元，可现场购票；节假日人多，能提前预约就提前约。\n从知竹餐厅步行约 1 km。',
+      xhsKeyword: '法喜寺' },
+
+    { name: '断桥残雪', lat: 30.261531, lng: 120.147367, type: 'spot', time: '14:30',
+      desc: '元旦前后西湖最挤的一段。走白堤往西，一路都是湖景。',
+      detail: '法喜寺打车过来约 20 分钟（5.3 km）。\n断桥 → 白堤 → 平湖秋月 是一条直线，全程 1.5 km。\n桥头人最多，往前走 200 m 反而好拍。',
+      xhsKeyword: '断桥残雪' },
+
+    { name: '平湖秋月', lat: 30.254202, lng: 120.141613, type: 'spot', time: '15:15',
+      desc: '白堤西端。冬天下午风大，但光线和湖面最好。',
+      xhsKeyword: '平湖秋月' },
+
+    { name: '孤山 · 西泠印社', lat: 30.252792, lng: 120.135498, type: 'spot', time: '15:40',
+      desc: '孤山南麓，印社 + 湖景，人比断桥少一个量级。',
+      detail: '孤山一带还有浙江省博物馆孤山馆区（免费，16:30 停止入馆，周一闭馆）。\n16:20 前从这里打车去雷峰塔，约 15 分钟（4 km）。' },
+
+    { name: '雷峰塔', lat: 30.233884, lng: 120.145013, type: 'spot', time: '16:30',
+      desc: '17:00 停止入园，上去正好接 17:08 的日落。',
+      budget: '¥40',
+      detail: '门票 40 元；11 月 1 日–3 月 15 日 08:00–17:30（17:00 停止入园）。\n时间紧就放弃，直接在湖滨等亮灯。',
+      xhsKeyword: '雷峰塔 日落' },
+
+    { name: '知味观（湖滨总店）', lat: 30.254974, lng: 120.158833, type: 'food', time: '18:15',
+      desc: '仁和路，湖滨商圈的老字号：蟹粉小笼、猫耳朵、片儿川。',
+      detail: '元旦前夜人多，17:45 前到或先取号。\n吃完走到湖滨三公园看喷泉，10 分钟。',
+      xhsKeyword: '知味观 湖滨总店' },
+
+    { name: '西湖音乐喷泉', lat: 30.256086, lng: 120.155736, type: 'spot', time: '19:30',
+      desc: '秋冬季每天只开一场 19:30，湖滨三公园。',
+      detail: '秋冬（10/12–次年 4/14）每日 19:30 一场。\n提前 20–30 分钟占位；19:50 散场直接打车去净慈寺（2.6 km，10 分钟）。',
+      xhsKeyword: '西湖音乐喷泉' },
+
+    { name: '净慈寺 · 跨年钟声', lat: 30.231321, lng: 120.144337, type: 'spot', time: '20:20',
+      desc: '2027 新年钟声祈福：12.31 20:00 一直到 1.1 02:00。票要提前现场买。',
+      budget: '¥10 · 每人限 3 张',
+      detail: '活动：2026-12-31 20:00 至 2027-01-01 02:00。\n门票线下预售：12-28 至 12-30 每天 07:00–16:00，净慈寺济公殿（南山路 56 号）购买；10 元/人，每人限 3 张，共 5000 张，售完即止；暂停优惠，寺院年票不通用。\n公交：地铁 7 号线吴山广场 C 口换 4 路区间车（21:30–23:30 发车）；净寺站 00:00–00:40 发车返程。\n日常 07:00–17:00，10 元。',
+      xhsKeyword: '净慈寺 跨年' },
+
+    { name: '西湖天地（12.31 住）', lat: 30.25002, lng: 120.15531, type: 'hotel', time: '00:30',
+      desc: '南山路。从净慈寺走回来 2.5 km，或打车 10 分钟。' },
+
+    { name: '浙江省博物馆（孤山馆区）', lat: 30.253531, lng: 120.138783, type: 'spot', time: '—',
+      desc: '孤山上的免费博物馆。周二–周日 9:00–16:30 入馆，周一闭馆。',
+      budget: '免费',
+      detail: '9:00–16:30 入馆 / 17:00 闭馆，周一闭馆（遇法定节假日开放）。\n免费、个人免预约、身份证原件入馆。\n12.31 是周四，开放。',
+      xhsKeyword: '浙江省博物馆 孤山' },
+
+    { name: '河坊街 · 高银街', lat: 30.242478, lng: 120.164815, type: 'spot', time: '—',
+      desc: '西湖天地步行 1 km。如果下午不想再挤断桥，就换成吴山脚下这条线：河坊街 → 大井巷 → 半朵咖啡 → 来甘饮务。',
+      detail: '河坊街和半朵咖啡（晓霞弄）、来甘饮务（大同巷 9 号）都在吴山广场一带，走路 10 分钟以内。',
+      xhsKeyword: '河坊街' }
+  ] },
+
+  { id: 2, label: '1.1', date: '1月1日 · 周五 · 元旦', title: '九溪十八涧 → 龙井 → 满觉陇 → 四眼井', color: '#34c759', locations: [
+    { name: '千禧度假酒店', lat: 30.19265, lng: 120.11031, type: 'hotel', time: '08:30',
+      desc: '九溪路 15 号。走到九溪烟树 1.3 km，打车去水澄桥地铁站 2 km。' },
+
+    { name: '九溪烟树', lat: 30.204617, lng: 120.108545, type: 'spot', time: '09:00',
+      desc: '九溪路尽头的溪谷。元旦早上 -2℃，溪边背阴处会结霜。',
+      detail: '从酒店沿九溪路走 1.3 km 到入口。\n1.1 天气：-2–7℃，晴，降水 0%。\n清晨背阴处结霜，走路慢一点。',
+      xhsKeyword: '九溪烟树' },
+
+    { name: '九溪十八涧', lat: 30.216052, lng: 120.103005, type: 'spot', time: '09:40',
+      desc: '沿溪石阶往上，到龙井村 2.2 km，全程 1 小时出头。',
+      detail: '石阶有青苔，穿防滑鞋。\n走不动可以在中途折返，原路回九溪烟树。',
+      xhsKeyword: '九溪十八涧' },
+
+    { name: '龙井村', lat: 30.221866, lng: 120.098065, type: 'spot', time: '11:00',
+      desc: '茶园梯田。冬天看茶垄和远山，人比春茶季少很多。',
+      xhsKeyword: '龙井村' },
+
+    { name: '绿茶餐厅（龙井路）', lat: 30.234750, lng: 120.118780, type: 'food', time: '12:00',
+      desc: '龙井路上的老牌杭帮菜，茶园边吃饭。',
+      detail: '从龙井村沿龙井路往东 2.4 km，打车 6 分钟，步行 30 分钟。\n饭点要等位，12 点前到。',
+      xhsKeyword: '绿茶餐厅 龙井路' },
+
+    { name: '中国茶叶博物馆（双峰馆区）', lat: 30.234754, lng: 120.115553, type: 'spot', time: '13:30',
+      desc: '龙井路 88 号，免费。9:00–16:30，周二闭馆、节假日照常。',
+      budget: '免费',
+      detail: '龙井路 88 号。9:00–16:30，周二闭馆，节假日照常开放。\n免费，室外区域无需预约。' },
+
+    { name: '石屋洞', lat: 30.221695, lng: 120.125702, type: 'spot', time: '15:00',
+      desc: '满觉陇路口的小洞天，免费。',
+      xhsKeyword: '石屋洞 满觉陇' },
+
+    { name: '豆茉 DOMO Coffee', lat: 30.218711, lng: 120.133000, type: 'drink', time: '16:00',
+      desc: '四眼井小巷里的咖啡，青砖黛瓦。',
+      detail: '从石屋洞步行 10 分钟（0.7 km），在四眼井一带的小巷里。' },
+
+    { name: 'TokiToki 珈琲洋食', lat: 30.218260, lng: 120.131896, type: 'drink', time: '16:50',
+      desc: '龙井路 1 号东南角。门头出片，干酪辣奶油鲜虾意面、低因拿铁。',
+      detail: '和豆茉只隔 200 m，可以连着喝两家。\n小红书上的评价集中在门头和意面。' },
+
+    { name: '桂语山房', lat: 30.221634, lng: 120.125565, type: 'food', time: '18:00',
+      desc: '满觉陇路的杭帮菜，冬天好订。',
+      detail: '吃完打车回千禧 3.5 km，10 分钟。',
+      xhsKeyword: '桂语山房' },
+
+    { name: '云栖竹径', lat: 30.193201, lng: 120.085739, type: 'spot', time: '—',
+      desc: '酒店往西 2.4 km，竹林步道。07:30–17:00，8 元。',
+      budget: '¥8',
+      detail: '07:30–17:00，成人 8 元。\n1.1 走完九溪还有力气的话，可以把它换进来。' },
+
+    { name: '虎跑梦泉', lat: 30.211772, lng: 120.130091, type: 'spot', time: '—',
+      desc: '满觉陇西侧，7:00–17:30，15 元。',
+      budget: '¥15' },
+
+    { name: '六和塔文化公园', lat: 30.198587, lng: 120.126129, type: 'spot', time: '—',
+      desc: '钱塘江边，7:00–17:30，门票 20 元 + 登塔 10 元。',
+      budget: '¥20 + 登塔 ¥10' }
+  ] },
+
+  { id: 3, label: '1.2', date: '1月2日 · 周六', title: '浴鹄湾 → 乌龟潭 → 天目里 → 塘人街市', color: '#af52de', locations: [
+    { name: '浴鹄湾', lat: 30.230050, lng: 120.130940, type: 'spot', time: '09:00',
+      desc: '西湖西南角的水湾，旅行团基本不来。',
+      xhsKeyword: '浴鹄湾' },
+
+    { name: '乌龟潭', lat: 30.234035, lng: 120.129231, type: 'spot', time: '09:40',
+      desc: '浴鹄湾北侧，一潭接一潭地走。',
+      xhsKeyword: '乌龟潭' },
+
+    { name: '三台山路', lat: 30.231320, lng: 120.126385, type: 'spot', time: '10:20',
+      desc: '西湖西线的小路，两边是茶地和民宿。' },
+
+    { name: '茅家埠', lat: 30.240703, lng: 120.119794, type: 'spot', time: '10:50',
+      desc: '更靠北的一片水岸，人少、风大。',
+      xhsKeyword: '茅家埠' },
+
+    { name: '天目里', lat: 30.268846, lng: 120.094514, type: 'food', time: '12:00',
+      desc: '天目山路 398 号。吃饭、咖啡、书店、美术馆都在一个园区里。',
+      detail: '地铁 3 号线古墩路站 B 出口，步行约 300 m 到南门。\n从茅家埠打车约 15 分钟（5 km）。\n园区餐饮集中在 1 层和 B1，周末 12 点前到不用排。' },
+
+    { name: '茑屋书店（天目里店）', lat: 30.269050, lng: 120.094300, type: 'spot', time: '13:30',
+      desc: '天目里 2 号楼 1 楼，10:00–22:00。',
+      detail: '天目里 2 号楼 1 楼，10:00–22:00。' },
+
+    { name: '天目里美术馆 BY ART MATTERS', lat: 30.268650, lng: 120.094800, type: 'spot', time: '14:30',
+      desc: '天目里园区里的当代美术馆，看当期展览。' },
+
+    { name: '%Arabica（天目里店）', lat: 30.268900, lng: 120.095000, type: 'drink', time: '15:30',
+      desc: '天目里园区里的 %Arabica。' },
+
+    { name: '@AllYouWant 咖啡巧克力', lat: 30.269200, lng: 120.095100, type: 'drink', time: '16:10',
+      desc: '天目里 4 号楼 101/102，咖啡 + 巧克力。' },
+
+    { name: '塘人街市', lat: 30.161277, lng: 120.073606, type: 'food', time: '17:30',
+      desc: '转塘夜市，周五六日及节假日 17:30–22:00；和 BAC 艺术社区打通，旁边就是中国美院象山校区。',
+      detail: '夜市 17:30–22:00（周五、周六、周日及节假日）。\n从天目里打车约 20 分钟（10 km）；回千禧 4.6 km，10 分钟。' },
+
+    { name: '青桃餐厅', lat: 30.218533, lng: 120.132501, type: 'food', time: '—',
+      desc: '虎跑路四眼井 226-1 号，设计感中餐厅。' }
+  ] },
+
+  { id: 4, label: '1.3', date: '1月3日 · 周日 · 返程', title: '退房 · 云栖竹径 · 回程', color: '#0071e3', locations: [
+    { name: '千禧度假酒店 退房', lat: 30.19265, lng: 120.11031, type: 'hotel', time: '09:00',
+      desc: '退房后可把行李先寄存在前台，去云栖竹径再回来拿。' },
+
+    { name: '云栖竹径', lat: 30.193201, lng: 120.085739, type: 'spot', time: '09:30',
+      desc: '酒店往西 2.4 km，竹林步道。07:30–17:00，8 元。',
+      budget: '¥8',
+      detail: '07:30–17:00，成人 8 元。\n从酒店打车 5 分钟。' },
+
+    { name: '水澄桥站（4 号线）', lat: 30.206343, lng: 120.147428, type: 'transport', time: '11:30',
+      desc: '4 号线直达火车东站，约 21 分钟。',
+      detail: '千禧打车到水澄桥站 2 km / 8 分钟。\n4 号线（往池华街方向）→ 火车东站。\n去萧山机场：4 号线到火车东站，换 6 号线（东广场）到奥体中心，再换 7 号线到萧山机场。' },
+
+    { name: '杭州东站', lat: 30.293549, lng: 120.208203, type: 'transport', time: '12:10',
+      desc: '4 号线 水澄桥 → 火车东站，约 21 分钟。',
+      detail: '回程是飞机的话：4 号线到火车东站换 6 号线（东广场）→ 奥体中心 → 7 号线 → 萧山机场。' }
+  ] },
+
+  { id: 5, label: '☕ 咖啡', date: '来自你给的 Apple Maps 指南 + 小红书热度', title: '咖啡备选清单', color: '#86868b', locations: [
+    { name: '半朵咖啡 Banduo Coffee（晓霞弄店）', lat: 30.239876, lng: 120.165564, type: 'drink', time: '—',
+      desc: '上城区晓霞弄，中山南路交叉口西 100 米。老墙 + 暖黄灯，美式 32 元。',
+      detail: '离吴山广场 1 km，河坊街 / 高银街走过去 10 分钟。\n适合排在 12.31 下午换线时，或者河坊街吃完饭顺路。' },
+
+    { name: '来甘饮务 Lai Ganyinwu', lat: 30.241193, lng: 120.166810, type: 'drink', time: '—',
+      desc: '大同巷 9 号，离半朵 200 米，可以连着喝两家。' },
+
+    { name: 'shiweet 什未', lat: 30.261571, lng: 120.164703, type: 'drink', time: '—',
+      desc: '中山北路 53 号。' },
+
+    { name: 'Consolar Sip Bar', lat: 30.271116, lng: 120.162259, type: 'drink', time: '—',
+      desc: '中山北路 427 号。' },
+
+    { name: '欢走咖啡 Huanzou', lat: 30.277519, lng: 120.153008, type: 'drink', time: '—',
+      desc: '密渡桥路 40 号。' },
+
+    { name: '椿菓咖啡 Chunguo', lat: 30.309717, lng: 120.117598, type: 'drink', time: '—',
+      desc: '莫干山路，偏北，离市中心有点距离。' },
+
+    { name: '野人先生（杭钢公园店）', lat: 30.357916, lng: 120.166231, type: 'drink', time: '—',
+      desc: '半山炼铁街 98 号，杭钢公园里，离市区最远的一家。' },
+
+    { name: '竹涧三喜（西溪印象城店）', lat: 30.250276, lng: 120.046882, type: 'drink', time: '—',
+      desc: '余杭五常大道 1 号，西溪印象城 A 座 2 层。' },
+
+    { name: 'TokiToki 珈琲洋食', lat: 30.218260, lng: 120.131896, type: 'drink', time: '—',
+      desc: '已排在 1.1 下午（龙井路 1 号东南角）。' },
+
+    { name: '豆茉 DOMO Coffee', lat: 30.218711, lng: 120.133000, type: 'drink', time: '—',
+      desc: '已排在 1.1 下午（四眼井）。' },
+
+    { name: '%Arabica（天目里店）', lat: 30.268900, lng: 120.095000, type: 'drink', time: '—',
+      desc: '已排在 1.2 下午（天目里）。' },
+
+    { name: '@AllYouWant 咖啡巧克力', lat: 30.269200, lng: 120.095100, type: 'drink', time: '—',
+      desc: '已排在 1.2 下午（天目里 4 号楼）。' }
+  ] }
+];
+
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  REPLACE THIS SECTION — Overview tab content                ║
+// ╚══════════════════════════════════════════════════════════════╝
+
+function overviewContent() {
+  return `
+<div class="hero"><h1>杭州元旦 4 天 · 西湖到九溪</h1><p class="subtitle">12.31 周四工作日密集排线 · 1.1–1.2 住九溪 · 1.3 返程</p></div>
+<div class="info-grid">
+  <div class="info-card"><div class="label">住宿</div><div class="value">12.31 西湖天地<br>1.1–1.2 千禧度假酒店<br>九溪路 15 号</div></div>
+  <div class="info-card"><div class="label">天气</div><div class="value">12.31 阴 3~15℃<br>1.1 晴 −2~7℃<br>1.2 阴 −2~5℃</div></div>
+  <div class="info-card"><div class="label">交通</div><div class="value">地铁 + 打车<br>景区里靠走</div></div>
+  <div class="info-card"><div class="label">预估费用</div><div class="value">人均 ¥600–800<br>（不含住宿）</div></div>
+</div>
+<div class="section-head">行程概览</div>
+<div class="day-list">${DAYS.filter(d=>d.id>=1&&d.id<=4).map(d=>`<div class="card" onclick="go(${d.id})"><div class="name"><span class="dot" style="background:${d.color}"></span><span class="nb">${d.label} ·</span> ${d.title.split(' → ').map((x,i)=>'<span class="nb">'+(i?'→ ':'')+x+'</span>').join(' ')}</div><div class="desc">${d.date}</div></div>`).join('')}<div class="card" onclick="go(5)"><div class="name"><span class="dot" style="background:#3a3a3c"></span>☕ 咖啡清单</div><div class="desc">12 家备选，都在 1.1 / 1.2 的路线上或附近</div></div></div>
+<div class="section-head">要提前做的事</div>
+<div class="pay-summary urgent"><h4>🔴 最急 · 净慈寺跨年票</h4>12-28 至 12-30 每天 07:00–16:00，净慈寺济公殿（南山路 56 号）现场买。10 元/人，每人限 3 张，共 5000 张，售完即止；暂停优惠，年票不通用。12-28 当天就能去。</div>
+<div class="pay-summary"><h4>1 · 灵隐飞来峰预约</h4>免票但要实名预约：微信 / 支付宝「杭州灵隐飞来峰」小程序，提前 7 日 08:00 放号。12.31 的号 12.24 08:00 已放，现在去查余号；没号就改法喜寺。</div>
+<div class="pay-summary"><h4>2 · 门票</h4>雷峰塔 40 · 法喜寺 10 · 净慈寺 10 · 云栖竹径 8。茶博、浙博、浴鹄湾、乌龟潭、茅家埠、九溪都免费。</div>
+<div class="pay-summary"><h4>3 · 天气</h4><span class="warn">1.1–1.2 最低 −2℃</span>，九溪溪边和背阴处会结霜，穿防滑鞋；12.31 日落 17:08。</div>
+<div class="section-head">这次没排的</div>
+<div class="pay-summary">西溪湿地：单程 30 分钟以上，会吃掉半天。<br>宋城：演出场次固定、票价高，和西湖主线不搭。<br>湘湖 / 良渚：太远，留给下次。<br>灵隐没约上 → 法喜寺 + 天竺路；断桥太挤 → 北山街或直接湖滨。</div>
+<div class="section-head">地图图例</div>
+<div class="pay-summary"><b>颜色按天</b>：<span class="sw" style="background:#ff9500"></span>12.31 <span class="sw" style="background:#34c759"></span>1.1 <span class="sw" style="background:#af52de"></span>1.2 <span class="sw" style="background:#0071e3"></span>1.3<br><b>图标按类型</b>（圆内字 = 类型；圆圈颜色按天）：
+<div class="legend">
+  <div class="legend-item"><span class="lg-badge">餐</span>餐厅</div>
+  <div class="legend-item"><span class="lg-badge">景</span>景点</div>
+  <div class="legend-item"><span class="lg-badge">咖</span>咖啡</div>
+  <div class="legend-item"><span class="lg-badge">住</span>酒店</div>
+  <div class="legend-item"><span class="lg-badge">铁</span>地铁 / 车站</div>
+</div></div>`;
+}
+
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  ENGINE — Do not modify below unless customizing behavior   ║
+// ╚══════════════════════════════════════════════════════════════╝
+
+function wgs2gcj(lat, lng) {
+  const a = 6378245.0, ee = 0.00669342162296594323;
+  function tLat(x, y) {
+    let r = -100.0 + 2.0*x + 3.0*y + 0.2*y*y + 0.1*x*y + 0.2*Math.sqrt(Math.abs(x));
+    r += (20.0*Math.sin(6.0*x*Math.PI) + 20.0*Math.sin(2.0*x*Math.PI)) * 2.0/3.0;
+    r += (20.0*Math.sin(y*Math.PI) + 40.0*Math.sin(y/3.0*Math.PI)) * 2.0/3.0;
+    r += (160.0*Math.sin(y/12.0*Math.PI) + 320.0*Math.sin(y*Math.PI/30.0)) * 2.0/3.0;
+    return r;
+  }
+  function tLng(x, y) {
+    let r = 300.0 + x + 2.0*y + 0.1*x*x + 0.1*x*y + 0.1*Math.sqrt(Math.abs(x));
+    r += (20.0*Math.sin(6.0*x*Math.PI) + 20.0*Math.sin(2.0*x*Math.PI)) * 2.0/3.0;
+    r += (20.0*Math.sin(x*Math.PI) + 40.0*Math.sin(x/3.0*Math.PI)) * 2.0/3.0;
+    r += (150.0*Math.sin(x/12.0*Math.PI) + 300.0*Math.sin(x/30.0*Math.PI)) * 2.0/3.0;
+    return r;
+  }
+  let dLat = tLat(lng - 105.0, lat - 35.0);
+  let dLng = tLng(lng - 105.0, lat - 35.0);
+  const radLat = lat / 180.0 * Math.PI;
+  let magic = Math.sin(radLat); magic = 1 - ee*magic*magic;
+  const sqrtMagic = Math.sqrt(magic);
+  dLat = (dLat * 180.0) / ((a * (1 - ee)) / (magic * sqrtMagic) * Math.PI);
+  dLng = (dLng * 180.0) / (a / sqrtMagic * Math.cos(radLat) * Math.PI);
+  return [lat + dLat, lng + dLng];
+}
+HOTEL.g = wgs2gcj(HOTEL.lat, HOTEL.lng);
+if (typeof HOTEL2 !== 'undefined' && HOTEL2.lat) HOTEL2.g = wgs2gcj(HOTEL2.lat, HOTEL2.lng);
+DAYS.forEach(d => d.locations.forEach(l => { if (l.lat) l.g = wgs2gcj(l.lat, l.lng); }));
+
+const map = L.map('map', { center: HOTEL.g, zoom: 12, zoomControl: false, attributionControl: true });
+L.control.zoom({ position: 'topright' }).addTo(map);
+L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', { subdomains: '1234', maxZoom: 18, attribution: '© 高德地图' }).addTo(map);
+map.attributionControl.setPrefix('');
+
+/* ── Geolocation ── */
+const LocateControl = L.Control.extend({
+  options: { position: 'topright' },
+  onAdd() {
+    const btn = L.DomUtil.create('button', 'locate-btn');
+    btn.innerHTML = '◎';
+    btn.title = '我的位置';
+    btn.setAttribute('aria-label', '定位到我的位置');
+    btn.style.fontSize = '20px';
+    btn.style.fontWeight = '700';
+    L.DomEvent.disableClickPropagation(btn);
+    btn.addEventListener('click', () => {
+      btn.classList.add('active');
+      map.locate({ setView: true, maxZoom: 15 });
+    });
+    this._btn = btn;
+    return btn;
+  }
+});
+new LocateControl().addTo(map);
+let locMarker, locCircle;
+map.on('locationfound', e => {
+  const r = e.accuracy / 2;
+  if (locMarker) { locMarker.setLatLng(e.latlng); locCircle.setLatLng(e.latlng).setRadius(r); }
+  else {
+    locMarker = L.marker(e.latlng, {
+      icon: L.divIcon({ className:'', html:'<div style="width:14px;height:14px;border-radius:50%;background:#007aff;border:2.5px solid #fff;box-shadow:0 0 6px rgba(0,122,255,.5)"></div><div class="loc-pulse" style="position:absolute;top:0;left:0"></div>', iconSize:[14,14], iconAnchor:[7,7] }),
+      zIndexOffset: 2000
+    }).addTo(map);
+    locCircle = L.circle(e.latlng, { radius: r, color: '#007aff', fillColor: '#007aff', fillOpacity: .08, weight: 1 }).addTo(map);
+  }
+});
+map.on('locationerror', () => {});
+
+function icon(color, emoji) {
+  return L.divIcon({ className: '', html: `<div style="width:28px;height:28px;border-radius:50%;background:${color};border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)">${emoji||''}</div>`, iconSize: [28,28], iconAnchor: [14,14], popupAnchor: [0,-16] });
+}
+
+if (HOTEL.lat) L.marker(HOTEL.g, { icon: icon('#ff9500','🏨'), zIndexOffset: 1000 }).addTo(map).bindPopup(`<b>${HOTEL.name}</b>`);
+if (typeof HOTEL2 !== 'undefined' && HOTEL2.lat) L.marker(HOTEL2.g, { icon: icon('#ff9500','🏨'), zIndexOffset: 1000 }).addTo(map).bindPopup(`<b>${HOTEL2.name}</b>`);
+
+let markers = [], polylines = [];
+const emojis = { food:'餐', spot:'景', hotel:'住', transport:'铁', drink:'咖' };
+
+function clearMap() { markers.forEach(m=>map.removeLayer(m)); polylines.forEach(p=>map.removeLayer(p)); markers=[]; polylines=[]; }
+
+function showDay(idx) {
+  clearMap();
+  if (idx === 0) {
+    const pts = [];
+    DAYS.forEach(d => d.locations.forEach(l => { if(l.lat) pts.push(l.g); }));
+    if(pts.length) map.fitBounds(pts, {padding:[30,30]});
+    DAYS.slice(1).forEach(d => {
+      d.locations.filter(l=>l.time!=='—').forEach(l => {
+        const m = L.circleMarker(l.g, { radius:4, fillColor:d.color, color:'#fff', weight:1.5, fillOpacity:.9 }).addTo(map).bindPopup(`<b>${l.name}</b><br><span style="color:#86868b">${d.label}</span>`);
+        markers.push(m);
+      });
+    });
+    return;
+  }
+  const day = DAYS.find(d=>d.id===idx);
+  if(!day) return;
+  const coords = [];
+  day.locations.forEach(l => {
+    if(!l.lat) return;
+    const m = L.marker(l.g, { icon: icon(day.color, emojis[l.type]||'📌') }).addTo(map);
+    const gmapQ = l.gmap||encodeURIComponent(l.name+' 杭州');
+    m.bindPopup(`<b>${l.name}</b>${l.time!=='—'?'<br><span style="color:#86868b">'+l.time+'</span>':''}<br>${l.desc}${l.budget?'<br><span style="color:#ff9500">'+l.budget+'</span>':''}<br><a href="#" onclick="event.preventDefault();openAS('${l.name.replace(/'/g,"\\'")}',${l.lat},${l.lng},'${gmapQ}')">📍 导航</a>${l.xhs?' · <a href="'+l.xhs+'" target="_blank">📕 小红书</a>':''}`);
+    markers.push(m);
+    if(l.time!=='—') coords.push(l.g);
+  });
+  if(coords.length>1) { const pl = L.polyline(coords, { color:day.color, weight:2.5, opacity:.5, dashArray:'6,5' }).addTo(map); polylines.push(pl); }
+  if(coords.length) map.fitBounds(coords, { padding:[40,40], maxZoom:14 });
+}
+
+// ══════════ RENDER ══════════
+function payChips(pay) {
+  if(!pay) return '';
+  let h = '<div class="pays">';
+  const m = { cash:'现金', card:'刷卡', alipay:'支付宝', wechat:'微信' };
+  for(const [k,label] of Object.entries(m)) {
+    if(pay[k]!==undefined) { const c = pay[k]===1?'ok':pay[k]===0.5?'idk':'no'; h += `<span class="pay ${c}">${label}</span>`; }
+  }
+  return h+'</div>';
+}
+
+// ── 运行环境检测：在第三方 App 的 WebView 里，自定义 scheme 基本会被拦截 ──
+const IN_APP_WEBVIEW = (() => {
+  const ua = (navigator.userAgent || '').toLowerCase();
+  return /micromessenger|xhs|xhsdiscover|discover\/|tiktok|aweme|weibo|qq\/|qqbrowser|alipayclient|dingtalk|lark|feishu|ucbrowser|baiduboxapp|toutiao|newsarticle/.test(ua);
+})();
+
+function xhsKeyword(loc) {
+  if(loc.xhsKeyword) return loc.xhsKeyword.trim();
+  return (loc.name||'').replace(/⭐.*$/g,'').replace(/（.*?）/g,'').replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();
+}
+function xhsAppUrl(loc) { return `xhsdiscover://search/result?keyword=${encodeURIComponent(xhsKeyword(loc))}&target_search=notes&source=deeplink`; }
+function xhsWebUrl(loc) { return `https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(xhsKeyword(loc))}&source=web_explore_feed`; }
+
+function dpKeyword(loc) {
+  if(loc.dianpingKeyword) return loc.dianpingKeyword.trim();
+  return (loc.name||'').replace(/⭐.*$/g,'').replace(/（.*?）/g,'').replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();
+}
+function dpAppUrl(loc) { return `dianping://searchshoplist?keyword=${encodeURIComponent(dpKeyword(loc))}`; }
+function dpWebUrl(loc) { return `https://m.dianping.com/searchshop?keyword=${encodeURIComponent(dpKeyword(loc))}`; }
+
+window._extLocs = {};
+DAYS.forEach(d => d.locations.forEach(l => { window._extLocs[`${d.id}::${l.name}`] = l; }));
+window._xhsLocs = window._extLocs;
+
+function openExt(key, kind) {
+  const loc = window._extLocs[key]; if(!loc) return false;
+  if (IN_APP_WEBVIEW) {
+    window.location.href = kind==='dp' ? dpWebUrl(loc) : xhsWebUrl(loc);
+  } else {
+    window.location.href = kind==='dp' ? dpAppUrl(loc) : xhsAppUrl(loc);
+  }
+  return false;
+}
+function openXhs(key) { return openExt(key, 'xhs'); }
+function openDp(key)  { return openExt(key, 'dp'); }
+
+function locCard(loc, dayIdx) {
+  const dot = loc.type==='food'?'food':loc.type==='spot'?'spot':loc.type==='drink'?'drink':loc.type==='hotel'?'hotel':'transport';
+  const bdg = loc.type==='food'?'<span class="badge food">餐</span>':loc.type==='spot'?'<span class="badge spot">景</span>':loc.type==='drink'?'<span class="badge drink">咖</span>':loc.type==='hotel'?'<span class="badge hotel">住</span>':'';
+  const uid = `d${dayIdx}-${loc.name.replace(/\W/g,'')}`;
+  const locKey = `${dayIdx}::${loc.name}`;
+  const gmapQ = loc.gmap||encodeURIComponent(loc.name+' 杭州');
+  let lnk = `<button class="btn nav" onclick="openAS('${loc.name.replace(/'/g,"\\'")}',${loc.lat},${loc.lng},'${gmapQ}')">📍 导航</button>`;
+  if(loc.xhs||loc.xhsKeyword) {
+    const xhsHref = IN_APP_WEBVIEW ? xhsWebUrl(loc) : xhsAppUrl(loc);
+    const xhsLabel = IN_APP_WEBVIEW ? '📕 小红书' : '📕 小红书 App';
+    lnk += `<a href="${xhsHref}" onclick="return openXhs('${locKey.replace(/'/g,"\\'")}')" class="btn xhs">${xhsLabel}</a>`;
+  }
+  const dpEnabled = loc.dianping !== false &&
+    (loc.dianping || loc.dianpingKeyword || loc.type==='food' || loc.type==='drink');
+  if(dpEnabled) {
+    const dpHref = IN_APP_WEBVIEW ? dpWebUrl(loc) : dpAppUrl(loc);
+    const dpLabel = IN_APP_WEBVIEW ? '🍜 大众点评' : '🍜 大众点评 App';
+    lnk += `<a href="${dpHref}" onclick="return openDp('${locKey.replace(/'/g,"\\'")}')" class="btn dp">${dpLabel}</a>`;
+  }
+  if(loc.reserve) lnk += `<a href="${loc.reserve}" target="_blank" class="btn rsv">📅 预约</a>`;
+  return `<div class="tl-item"><div class="tl-dot ${dot}"></div><div class="card" onclick="if(!event.target.closest('.btn,.links'))toggle('${uid}')"><div class="time">${loc.time!=='—'?loc.time:'备选'}</div><div class="name">${bdg} ${loc.name}</div><div class="desc">${loc.desc}</div>${loc.budget?'<div class="budget">'+loc.budget+'</div>':''}${payChips(loc.pay)}<div class="links">${lnk}</div>${loc.detail?'<div class="details" id="'+uid+'">'+loc.detail.replace(/\n/g,'<br>')+'</div>':''}</div></div>`;
+}
+
+function renderDay(idx) {
+  const d = DAYS.find(x=>x.id===idx); if(!d) return '';
+  const main = d.locations.filter(l=>l.time!=='—');
+  const alt = d.locations.filter(l=>l.time==='—');
+  let h = `<div class="day-head"><h2>${d.title.split(' → ').map((x,i)=>'<span class="nb">'+(i?'→ ':'')+x+'</span>').join(' ')}</h2><p>${d.date}</p></div>`;
+  if(main.length) { h += '<div class="section-head">行程</div><div class="timeline">'; main.forEach(l => h += locCard(l, idx)); h += '</div>'; }
+  if(alt.length) { h += '<div class="section-head">' + (main.length ? '备选' : '清单') + '</div><div class="timeline">'; alt.forEach(l => h += locCard(l, idx)); h += '</div>'; }
+  return h;
+}
+
+// ══════════ NAV ══════════
+let cur = 0;
+const tabsEl = document.getElementById('tabs');
+const contentEl = document.getElementById('content');
+
+DAYS.forEach(d => {
+  const btn = document.createElement('button');
+  btn.className = 'tab' + (d.id===0?' active':'');
+  btn.dataset.day = d.id;
+  btn.textContent = d.label;
+  tabsEl.appendChild(btn);
+});
+
+function go(idx) {
+  cur = idx;
+  tabsEl.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', +t.dataset.day===idx));
+  contentEl.innerHTML = idx===0 ? overviewContent() : renderDay(idx);
+  showDay(idx);
+  contentEl.scrollTo({top:0});
+  const tab = tabsEl.querySelector(`[data-day="${idx}"]`);
+  if(tab) tab.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
+}
+
+function toggle(id) { const el=document.getElementById(id); if(el) el.classList.toggle('closed'); }
+
+tabsEl.addEventListener('click', e => { const t=e.target.closest('.tab'); if(t) go(+t.dataset.day); });
+
+go(0);
+
+/* ── Action Sheet for Navigation ── */
+const asOverlay = document.createElement('div');
+asOverlay.className = 'as-overlay';
+asOverlay.innerHTML = `<div class="as-sheet">
+  <div class="as-group" id="as-opts"></div>
+  <div class="as-group"><button class="as-item as-cancel" onclick="closeAS()">取消</button></div>
+</div>`;
+document.body.appendChild(asOverlay);
+asOverlay.addEventListener('click', e => { if (e.target === asOverlay) closeAS(); });
+
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+function amapAppUrl(name, lat, lng) {
+  const scheme = IS_IOS ? 'iosamap' : 'androidamap';
+  return `${scheme}://viewMap?sourceApplication=trip&poiname=${encodeURIComponent(name)}&lat=${lat}&lon=${lng}&dev=0`;
+}
+function amapWebUrl(name, lat, lng) {
+  return `https://uri.amap.com/marker?position=${lng},${lat}&name=${encodeURIComponent(name)}&src=trip&coordinate=gcj02&callnative=1`;
+}
+function openAmap(name, lat, lng) {
+  if (IN_APP_WEBVIEW) { window.open(amapWebUrl(name, lat, lng)); return; }
+  window.location.href = amapAppUrl(name, lat, lng);
+}
+
+function openAS(name, lat, lng, gmap) {
+  const q = gmap || encodeURIComponent(name + ' 杭州');
+  const encName = encodeURIComponent(name);
+  const safeName = name.replace(/'/g,"\\'");
+  const g = wgs2gcj(lat, lng);
+  const glat = g[0].toFixed(6), glng = g[1].toFixed(6);
+  // 高德瓦片 / Apple Maps 中国区都是 GCJ-02，先把 WGS-84 转过去再打开
+  const appleUrl = IN_APP_WEBVIEW
+    ? `https://maps.apple.com/?q=${glat},${glng}&ll=${glat},${glng}&name=${encName}`
+    : `maps://maps.apple.com/?q=${glat},${glng}&name=${encName}`;
+  const googleUrl = `https://www.google.com/maps/search/?api=1&query=${q}`;
+  document.getElementById('as-opts').innerHTML =
+    `<button class="as-item" onclick="window.open('${appleUrl}');closeAS()">🍎 Apple Maps</button>` +
+    `<button class="as-item" onclick="window.open('${googleUrl}');closeAS()">🗺️ Google Maps</button>` +
+    `<button class="as-item" onclick="openAmap('${safeName}',${glat},${glng});closeAS()">🧭 高德地图 App</button>`;
+  asOverlay.classList.add('show');
+}
+function closeAS() { asOverlay.classList.remove('show'); }
+</script>
+</body>
+</html>
