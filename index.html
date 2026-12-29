@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>杭州元旦 4 天 · 西湖到九溪</title>
-<meta name="description" content="杭州元旦 12.31–1.3 行程：灵隐、断桥、湖滨、净慈寺跨年；九溪十八涧、满觉陇、浴鹄湾、天目里与咖啡清单。">
+<meta name="description" content="杭州元旦 12.31–1.3 行程：玛瑙寺、静逸别墅、曲院风荷、西泠印社、断桥、湖滨、净慈寺跨年；九溪十八涧、满觉陇、浴鹄湾、天目里与咖啡清单。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -92,7 +92,9 @@ a:hover { text-decoration: underline; }
   white-space: nowrap; letter-spacing: -0.01em;
 }
 .tab:active { transform: scale(.96); }
-.tab.active { background: var(--accent); color: #fff; }
+.tab.active { background: #1d1d1f; color: #fff; }
+.tab .tdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+.tab.active .tdot { box-shadow: 0 0 0 1.5px rgba(255,255,255,.6); }
 
 /* ── Main content ── */
 .content { max-width: 680px; margin: 0 auto; padding: 16px 16px calc(24px + var(--safe-bottom)); }
@@ -252,44 +254,54 @@ a:hover { text-decoration: underline; }
 // ║  REPLACE THIS SECTION — Hotel and Days data                 ║
 // ╚══════════════════════════════════════════════════════════════╝
 
-const HOTEL = { name: '千禧度假酒店（1.1–1.2 住）', lat: 30.19265, lng: 120.11031 };
+const HOTEL = { name: '千禧度假酒店（1.1 住 · 1.2 下午退房）', lat: 30.19265, lng: 120.11031 };
 const HOTEL2 = { name: '西湖天地（12.31 住）', lat: 30.25002, lng: 120.15531 };
 
 const DAYS = [
   { id: 0, label: '总览', color: '#0071e3', locations: [] },
 
-  { id: 1, label: '12.31', date: '12月31日 · 周四 · 工作日', title: '灵隐 → 断桥 → 湖滨 → 净慈寺跨年', color: '#ff9500', locations: [
-    { name: '灵隐飞来峰景区', lat: 30.242795, lng: 120.096799, type: 'spot', time: '07:30',
-      desc: '元旦前最后一个工作日，赶早进山最省事。灵隐寺 + 飞来峰造像一次走完，约 3 小时。',
-      budget: '免门票（原 75 元）· 需实名预约',
-      detail: '预约：微信 / 支付宝搜「杭州灵隐飞来峰」小程序，提前 7 日 08:00 放号（12.31 的号 12.24 08:00 已放），不接受当日预约，先去查余号。\n上午场 07:30–12:00；开放 07:30–17:30（17:00 停止入园）。\n名额：工作日 3.5 万 / 双休日 5 万 / 节假日 6.5 万。\n没约上就直接换成备选里的法喜寺。',
-      xhsKeyword: '灵隐寺 预约' },
+  { id: 1, label: '12.31', date: '12月31日 · 周四 · 工作日', title: '玛瑙寺 → 静逸别墅 → 曲院风荷 → 西泠印社 → 断桥 → 净慈寺跨年', color: '#ff9500', locations: [
+    { name: '玛瑙寺（连横纪念馆）', lat: 30.259671, lng: 120.140027, type: 'spot', time: '09:00',
+      desc: '葛岭路 17 号，背靠葛岭、面朝西湖。免费、周一闭馆，12.31 周四开。',
+      budget: '免费 · 无需预约',
+      detail: '开放 8:30–16:30（官方页面写 9:00–16:30，9 点后到最稳）。周一闭馆，12.31 是周四。\n葛岭路 17 号。从西湖天地打车约 8 分钟（1.8 km），或公交到「葛岭」站。\n看点：山门、大殿遗址、仆夫亭、160 年古樟、蜡梅；小红书上的「人生取景框」机位在园内坡道。\n逛 45–60 分钟。',
+      xhsKeyword: '玛瑙寺 人生取景框' },
 
-    { name: '知竹餐厅', lat: 30.241368, lng: 120.1012, type: 'food', time: '11:30',
-      desc: '天竺路 69 号，灵隐出来 1 km。冬天来一碗热汤面刚好，吃完正好往法喜寺走。',
-      detail: '天竺路 69 号，从灵隐寺步行约 15 分钟（1 km）。\n沿天竺路再往上 1 km 就是法喜寺，顺路。',
-      xhsKeyword: '知竹餐厅 天竺路' },
+    { name: '静逸别墅', lat: 30.260448, lng: 120.141744, type: 'spot', time: '10:00',
+      desc: '葛岭路 5 号，张静江旧居。从玛瑙寺往上走 200 m，要拾级而上。',
+      budget: '免费',
+      detail: '葛岭路 5 号，省级文保。从玛瑙寺沿葛岭路往东约 200 m（3 分钟），再上台阶到半山腰。\n两栋淡黄色欧式洋楼，中间曲廊相连；一楼 / 公共区域开放，遇到活动可能临时不开放。\n半山腰的平台上能看到西湖。公交「葛岭」站下车走 50 m 就是大门。',
+      xhsKeyword: '静逸别墅 葛岭路5号' },
 
-    { name: '法喜寺（上天竺）', lat: 30.230114, lng: 120.089317, type: 'spot', time: '13:00',
-      desc: '天竺路 338 号，06:30–18:00，10 元。灵隐没约上就把它当主角。',
-      budget: '¥10',
-      detail: '上天竺法喜讲寺，天竺路 338 号，06:30–18:00。\n门票 10 元，可现场购票；节假日人多，能提前预约就提前约。\n从知竹餐厅步行约 1 km。',
-      xhsKeyword: '法喜寺' },
+    { name: '曲院风荷', lat: 30.251704, lng: 120.128909, type: 'spot', time: '10:50',
+      desc: '北山街 89 号，西湖十景。冬天看残荷，3 号门进去左转是「画框红枫」。',
+      budget: '免费 · 全天开放',
+      detail: '从静逸别墅下山，沿北山街往西约 1.6 km（步行 25 分钟，打车 5 分钟）。\n免费、全天开放、无需预约。3 号门进 → 左转 → 蓼汀廊 / 慕汀月洞门（「画框红枫」机位）→ 河畔长椅 → 花窗。\n冬季是残荷季；清晨人最少，上午光线通透。\n对面是岳王庙（北山街 80 号，7:30–17:30，25 元）。',
+      xhsKeyword: '曲院风荷 残荷' },
 
-    { name: '断桥残雪', lat: 30.261531, lng: 120.147367, type: 'spot', time: '14:30',
-      desc: '元旦前后西湖最挤的一段。走白堤往西，一路都是湖景。',
-      detail: '法喜寺打车过来约 20 分钟（5.3 km）。\n断桥 → 白堤 → 平湖秋月 是一条直线，全程 1.5 km。\n桥头人最多，往前走 200 m 反而好拍。',
-      xhsKeyword: '断桥残雪' },
+    { name: '西泠印社', lat: 30.252792, lng: 120.135498, type: 'spot', time: '11:50',
+      desc: '孤山路 31 号，孤山西麓。印社 + 湖景，人比断桥少一个量级。',
+      budget: '免费',
+      detail: '09:00–17:00，免费。从曲院风荷沿北山街往东 0.65 km（步行 10 分钟），过西泠桥就到。\n中国印学博物馆在旁边（周二–周日 8:30–16:30，周一闭馆）。\n孤山一带还有浙江省博物馆孤山馆区（免费，16:30 停止入馆，周一闭馆）。',
+      xhsKeyword: '西泠印社' },
 
-    { name: '平湖秋月', lat: 30.254202, lng: 120.141613, type: 'spot', time: '15:15',
-      desc: '白堤西端。冬天下午风大，但光线和湖面最好。',
+    { name: '楼外楼（孤山路总店）', lat: 30.252655, lng: 120.136068, type: 'food', time: '12:45',
+      desc: '孤山路 30 号，1848 年的老字号：西湖醋鱼、东坡肉、龙井虾仁。',
+      budget: '人均 ¥150–300',
+      detail: '营业 10:30–14:30、16:30–20:30。午市 12:45 前到，或先取号。\n从西泠印社步行 60 m。\n想省时间就换平湖秋月附近的简餐，把肚子留给晚上的知味观。',
+      xhsKeyword: '楼外楼 孤山路' },
+
+    { name: '平湖秋月', lat: 30.254202, lng: 120.141613, type: 'spot', time: '14:00',
+      desc: '白堤西端、孤山东南角。冬天下午风大，但光线和湖面最好。',
+      detail: '从楼外楼沿孤山路往东 0.56 km（步行 8 分钟）。\n往东走白堤 1 km 就是断桥。',
       xhsKeyword: '平湖秋月' },
 
-    { name: '孤山 · 西泠印社', lat: 30.252792, lng: 120.135498, type: 'spot', time: '15:40',
-      desc: '孤山南麓，印社 + 湖景，人比断桥少一个量级。',
-      detail: '孤山一带还有浙江省博物馆孤山馆区（免费，16:30 停止入馆，周一闭馆）。\n16:20 前从这里打车去雷峰塔，约 15 分钟（4 km）。' },
+    { name: '断桥残雪', lat: 30.261531, lng: 120.147367, type: 'spot', time: '14:45',
+      desc: '元旦前后西湖最挤的一段。从平湖秋月走白堤过来，一路都是湖景。',
+      detail: '从平湖秋月走白堤 1 km（15 分钟）。\n桥头人最多，往前走 200 m 反而好拍。\n15:30 前从断桥打车去雷峰塔，约 12 分钟（3 km）。',
+      xhsKeyword: '断桥残雪' },
 
-    { name: '雷峰塔', lat: 30.233884, lng: 120.145013, type: 'spot', time: '16:30',
+    { name: '雷峰塔', lat: 30.233884, lng: 120.145013, type: 'spot', time: '15:45',
       desc: '17:00 停止入园，上去正好接 17:08 的日落。',
       budget: '¥40',
       detail: '门票 40 元；11 月 1 日–3 月 15 日 08:00–17:30（17:00 停止入园）。\n时间紧就放弃，直接在湖滨等亮灯。',
@@ -302,7 +314,7 @@ const DAYS = [
 
     { name: '西湖音乐喷泉', lat: 30.256086, lng: 120.155736, type: 'spot', time: '19:30',
       desc: '秋冬季每天只开一场 19:30，湖滨三公园。',
-      detail: '秋冬（10/12–次年 4/14）每日 19:30 一场。\n提前 20–30 分钟占位；19:50 散场直接打车去净慈寺（2.6 km，10 分钟）。',
+      detail: '秋冬（10/12–次年 4/14）每日 19:30 一场。\n提前 20–30 分钟占位；19:50 散场直接打车去净慈寺（3.0 km，10 分钟）。',
       xhsKeyword: '西湖音乐喷泉' },
 
     { name: '净慈寺 · 跨年钟声', lat: 30.231321, lng: 120.144337, type: 'spot', time: '20:20',
@@ -312,7 +324,7 @@ const DAYS = [
       xhsKeyword: '净慈寺 跨年' },
 
     { name: '西湖天地（12.31 住）', lat: 30.25002, lng: 120.15531, type: 'hotel', time: '00:30',
-      desc: '南山路。从净慈寺走回来 2.5 km，或打车 10 分钟。' },
+      desc: '南山路。从净慈寺走回来 2.3 km，或打车 10 分钟。' },
 
     { name: '浙江省博物馆（孤山馆区）', lat: 30.253531, lng: 120.138783, type: 'spot', time: '—',
       desc: '孤山上的免费博物馆。周二–周日 9:00–16:30 入馆，周一闭馆。',
@@ -320,15 +332,25 @@ const DAYS = [
       detail: '9:00–16:30 入馆 / 17:00 闭馆，周一闭馆（遇法定节假日开放）。\n免费、个人免预约、身份证原件入馆。\n12.31 是周四，开放。',
       xhsKeyword: '浙江省博物馆 孤山' },
 
+    { name: '岳王庙', lat: 30.254738, lng: 120.129765, type: 'spot', time: '—',
+      desc: '北山街 80 号，就在曲院风荷对面（0.35 km）。',
+      budget: '¥25',
+      detail: '07:30–17:30，成人 25 元。\n从曲院风荷走过去 5 分钟；上午时间够可以插进来。',
+      xhsKeyword: '岳王庙' },
+
+    { name: '初阳台', lat: 30.261485, lng: 120.137053, type: 'spot', time: '—',
+      desc: '葛岭顶上的观景台，玛瑙寺往上 0.35 km 台阶路。',
+      detail: '从玛瑙寺后山台阶往上约 0.35 km，看西湖全景。\n要爬坡，时间不够就别上。' },
+
     { name: '河坊街 · 高银街', lat: 30.242478, lng: 120.164815, type: 'spot', time: '—',
       desc: '西湖天地步行 1 km。如果下午不想再挤断桥，就换成吴山脚下这条线：河坊街 → 大井巷 → 半朵咖啡 → 来甘饮务。',
-      detail: '河坊街和半朵咖啡（晓霞弄）、来甘饮务（大同巷 9 号）都在吴山广场一带，走路 10 分钟以内。',
+      detail: '河坊街和半朵咖啡（晓霞弄）、来甘饮务（大同巷 9 号）都在吴山广场一带，走路 10 分钟以内。\n1.3 早上已经排了河坊街。',
       xhsKeyword: '河坊街' }
   ] },
 
   { id: 2, label: '1.1', date: '1月1日 · 周五 · 元旦', title: '九溪十八涧 → 龙井 → 满觉陇 → 四眼井', color: '#34c759', locations: [
     { name: '千禧度假酒店', lat: 30.19265, lng: 120.11031, type: 'hotel', time: '08:30',
-      desc: '九溪路 15 号。走到九溪烟树 1.3 km，打车去水澄桥地铁站 2 km。' },
+      desc: '九溪路 15 号。1.1 入住、1.2 下午退房。走到九溪烟树 1.3 km。' },
 
     { name: '九溪烟树', lat: 30.204617, lng: 120.108545, type: 'spot', time: '09:00',
       desc: '九溪路尽头的溪谷。元旦早上 -2℃，溪边背阴处会结霜。',
@@ -385,9 +407,10 @@ const DAYS = [
       budget: '¥20 + 登塔 ¥10' }
   ] },
 
-  { id: 3, label: '1.2', date: '1月2日 · 周六', title: '浴鹄湾 → 乌龟潭 → 天目里 → 塘人街市', color: '#af52de', locations: [
+  { id: 3, label: '1.2', date: '1月2日 · 周六', title: '浴鹄湾 → 乌龟潭 → 千禧退房 → 天目里 → 塘人街市', color: '#af52de', locations: [
     { name: '浴鹄湾', lat: 30.230050, lng: 120.130940, type: 'spot', time: '09:00',
       desc: '西湖西南角的水湾，旅行团基本不来。',
+      detail: '从千禧打车约 12 分钟（4.6 km）。',
       xhsKeyword: '浴鹄湾' },
 
     { name: '乌龟潭', lat: 30.234035, lng: 120.129231, type: 'spot', time: '09:40',
@@ -401,53 +424,68 @@ const DAYS = [
       desc: '更靠北的一片水岸，人少、风大。',
       xhsKeyword: '茅家埠' },
 
-    { name: '天目里', lat: 30.268846, lng: 120.094514, type: 'food', time: '12:00',
-      desc: '天目山路 398 号。吃饭、咖啡、书店、美术馆都在一个园区里。',
-      detail: '地铁 3 号线古墩路站 B 出口，步行约 300 m 到南门。\n从茅家埠打车约 15 分钟（5 km）。\n园区餐饮集中在 1 层和 B1，周末 12 点前到不用排。' },
+    { name: '拾溪（千禧酒店内）', lat: 30.19265, lng: 120.11031, type: 'food', time: '12:15',
+      desc: '九溪路 15 号，酒店里的中餐厅。回酒店吃午饭，不用再出去找。',
+      detail: '杭州千禧度假酒店内，电话 0571-8761 3666。单点国际菜 + 粤菜 / 杭州菜。\n11:40 从茅家埠打车回来（5.4 km，15 分钟），吃完 13:15 退房。' },
 
-    { name: '茑屋书店（天目里店）', lat: 30.269050, lng: 120.094300, type: 'spot', time: '13:30',
+    { name: '千禧度假酒店 · 退房', lat: 30.19265, lng: 120.11031, type: 'hotel', time: '13:15',
+      desc: '下午退房（提前和前台确认）。退完房打车去天目里 20 分钟（8.6 km）。',
+      detail: '从茅家埠打车回千禧约 15 分钟（5.4 km）。\n和前台确认退房能延到几点（按 13:15 排）。\n行李：寄前台的话晚上还得回来取（多绕 8 km）；更方便是带走——天目里 B1 有少量免费寄存柜（先到先得）。\n1.2 晚住宿不在千禧，回市区后自行安排。' },
+
+    { name: '天目里', lat: 30.268846, lng: 120.094514, type: 'spot', time: '14:00',
+      desc: '天目山路 398 号。书店、美术馆、咖啡都在一个园区里。',
+      detail: '从千禧打车约 20 分钟（8.6 km）；地铁 3 号线古墩路站 B 出口步行 300 m 到南门。\n园区餐饮集中在 1 层和 B1。\n天目里美术馆 12:00–20:00（19:30 停止入馆，周一闭馆）。' },
+
+    { name: '茑屋书店（天目里店）', lat: 30.269050, lng: 120.094300, type: 'spot', time: '14:30',
       desc: '天目里 2 号楼 1 楼，10:00–22:00。',
       detail: '天目里 2 号楼 1 楼，10:00–22:00。' },
 
-    { name: '天目里美术馆 BY ART MATTERS', lat: 30.268650, lng: 120.094800, type: 'spot', time: '14:30',
-      desc: '天目里园区里的当代美术馆，看当期展览。' },
+    { name: '天目里美术馆 BY ART MATTERS', lat: 30.268650, lng: 120.094800, type: 'spot', time: '15:30',
+      desc: '天目里园区里的当代美术馆。12:00–20:00，19:30 停止入馆，周一闭馆。' },
 
-    { name: '%Arabica（天目里店）', lat: 30.268900, lng: 120.095000, type: 'drink', time: '15:30',
+    { name: '%Arabica（天目里店）', lat: 30.268900, lng: 120.095000, type: 'drink', time: '16:40',
       desc: '天目里园区里的 %Arabica。' },
 
-    { name: '@AllYouWant 咖啡巧克力', lat: 30.269200, lng: 120.095100, type: 'drink', time: '16:10',
+    { name: '@AllYouWant 咖啡巧克力', lat: 30.269200, lng: 120.095100, type: 'drink', time: '17:20',
       desc: '天目里 4 号楼 101/102，咖啡 + 巧克力。' },
 
-    { name: '塘人街市', lat: 30.161277, lng: 120.073606, type: 'food', time: '17:30',
-      desc: '转塘夜市，周五六日及节假日 17:30–22:00；和 BAC 艺术社区打通，旁边就是中国美院象山校区。',
-      detail: '夜市 17:30–22:00（周五、周六、周日及节假日）。\n从天目里打车约 20 分钟（10 km）；回千禧 4.6 km，10 分钟。' },
+    { name: '塘人街市', lat: 30.161277, lng: 120.073606, type: 'food', time: '18:00',
+      desc: '转塘夜市，周六 17:30–22:00；和 BAC 艺术社区打通，旁边就是中国美院象山校区。',
+      detail: '夜市 17:30–22:00（周五、周六、周日及节假日）。\n从天目里打车约 20 分钟（12 km）。\n旁边就是 BAC 艺术社区、中国美院象山校区；地铁 6 号线美院象山站约 1 km。\n吃完回市区约 25 分钟（12.6 km），1.2 晚住宿自行安排。' },
 
     { name: '青桃餐厅', lat: 30.218533, lng: 120.132501, type: 'food', time: '—',
       desc: '虎跑路四眼井 226-1 号，设计感中餐厅。' }
   ] },
 
-  { id: 4, label: '1.3', date: '1月3日 · 周日 · 返程', title: '退房 · 云栖竹径 · 回程', color: '#0071e3', locations: [
-    { name: '千禧度假酒店 退房', lat: 30.19265, lng: 120.11031, type: 'hotel', time: '09:00',
-      desc: '退房后可把行李先寄存在前台，去云栖竹径再回来拿。' },
+  { id: 4, label: '1.3', date: '1月3日 · 周日 · 返程', title: '柳浪闻莺 → 河坊街 → 定安路站 → 杭州东站', color: '#0071e3', locations: [
+    { name: '柳浪闻莺', lat: 30.241903, lng: 120.151076, type: 'spot', time: '08:30',
+      desc: '南山路上的西湖十景，免费。从西湖天地一带走过来 1 km。',
+      detail: '免费、全天开放。\n1.2 下午已经退房，1.2 晚在市区（自行安排）；这里离湖滨 / 南山路 1 km 内。\n往东 1.3 km 就是河坊街。',
+      xhsKeyword: '柳浪闻莺' },
 
-    { name: '云栖竹径', lat: 30.193201, lng: 120.085739, type: 'spot', time: '09:30',
-      desc: '酒店往西 2.4 km，竹林步道。07:30–17:00，8 元。',
+    { name: '河坊街 · 大井巷', lat: 30.242478, lng: 120.164815, type: 'food', time: '09:30',
+      desc: '吴山脚下的老街：早上来一碗面、一块定胜糕，顺路大井巷、晓霞弄。',
+      detail: '河坊街 → 大井巷 → 晓霞弄（半朵咖啡）都在步行 10 分钟以内。\n往南 0.66 km 到定安路地铁站。',
+      xhsKeyword: '河坊街' },
+
+    { name: '定安路站（1 号线）', lat: 30.248281, lng: 120.163312, type: 'transport', time: '10:30',
+      desc: '1 号线直达火车东站 25 分钟；去萧山机场在西湖文化广场换 19 号线更快。',
+      detail: '1 号线：定安路 → 火车东站，约 25 分钟。\n去萧山机场：1 号线到西湖文化广场换 19 号线（机场快线），19 号线到机场约 26 分钟；1 号线也能直达机场，但站多、慢很多。\n注意：1 / 4 号线的「火车东站」和 6 / 19 号线的「火车东站（东广场）」站内不互通，出站要走 7 分钟。' },
+
+    { name: '杭州东站', lat: 30.293549, lng: 120.208203, type: 'transport', time: '11:00',
+      desc: '1 号线 定安路 → 火车东站，约 25 分钟。',
+      detail: '坐高铁在这里下。坐飞机：1 号线到西湖文化广场 → 19 号线（机场快线）→ 萧山国际机场，约 26 分钟。' },
+
+    { name: '云栖竹径', lat: 30.193201, lng: 120.085739, type: 'spot', time: '—',
+      desc: '如果 1.3 还有时间：市区打车 20 分钟（9.2 km），竹林步道，07:30–17:00，8 元。',
       budget: '¥8',
-      detail: '07:30–17:00，成人 8 元。\n从酒店打车 5 分钟。' },
-
-    { name: '水澄桥站（4 号线）', lat: 30.206343, lng: 120.147428, type: 'transport', time: '11:30',
-      desc: '4 号线直达火车东站，约 21 分钟。',
-      detail: '千禧打车到水澄桥站 2 km / 8 分钟。\n4 号线（往池华街方向）→ 火车东站。\n去萧山机场：4 号线到火车东站，换 6 号线（东广场）到奥体中心，再换 7 号线到萧山机场。' },
-
-    { name: '杭州东站', lat: 30.293549, lng: 120.208203, type: 'transport', time: '12:10',
-      desc: '4 号线 水澄桥 → 火车东站，约 21 分钟。',
-      detail: '回程是飞机的话：4 号线到火车东站换 6 号线（东广场）→ 奥体中心 → 7 号线 → 萧山机场。' }
+      detail: '07:30–17:00，成人 8 元。\n市区打车约 20 分钟（9.2 km）；走完打车 15 分钟（6 km）到水澄桥站，4 号线 21 分钟到火车东站。' }
   ] },
 
   { id: 5, label: '☕ 咖啡', date: '来自你给的 Apple Maps 指南 + 小红书热度', title: '咖啡备选清单', color: '#86868b', locations: [
     { name: '半朵咖啡 Banduo Coffee（晓霞弄店）', lat: 30.239876, lng: 120.165564, type: 'drink', time: '—',
       desc: '上城区晓霞弄，中山南路交叉口西 100 米。老墙 + 暖黄灯，美式 32 元。',
-      detail: '离吴山广场 1 km，河坊街 / 高银街走过去 10 分钟。\n适合排在 12.31 下午换线时，或者河坊街吃完饭顺路。' },
+      detail: '离吴山广场 1 km，河坊街 / 高银街走过去 10 分钟。\n适合 1.3 早上逛河坊街时顺路（1.3 上午从河坊街走去定安路站）。' },
 
     { name: '来甘饮务 Lai Ganyinwu', lat: 30.241193, lng: 120.166810, type: 'drink', time: '—',
       desc: '大同巷 9 号，离半朵 200 米，可以连着喝两家。' },
@@ -490,10 +528,10 @@ const DAYS = [
 
 function overviewContent() {
   return `
-<div class="hero"><h1>杭州元旦 4 天 · 西湖到九溪</h1><p class="subtitle">12.31 周四工作日密集排线 · 1.1–1.2 住九溪 · 1.3 返程</p></div>
+<div class="hero"><h1>杭州元旦 4 天 · 西湖到九溪</h1><p class="subtitle"><span class="nb">12.31 葛岭路—孤山—断桥</span> · <span class="nb">1.1 住九溪</span> · <span class="nb">1.2 下午退房 → 天目里</span> · <span class="nb">1.3 返程</span></p></div>
 <div class="info-grid">
-  <div class="info-card"><div class="label">住宿</div><div class="value">12.31 西湖天地<br>1.1–1.2 千禧度假酒店<br>九溪路 15 号</div></div>
-  <div class="info-card"><div class="label">天气</div><div class="value">12.31 阴 3~15℃<br>1.1 晴 −2~7℃<br>1.2 阴 −2~5℃</div></div>
+  <div class="info-card"><div class="label">住宿</div><div class="value">12.31 西湖天地<br>1.1 千禧度假酒店 · 1.2 下午退房<br>1.2 晚回市区（自行安排）</div></div>
+  <div class="info-card"><div class="label">天气</div><div class="value">12.31 阴 3~15℃<br>1.1 晴 −2~7℃<br>1.2 阴 −2~5℃<br>1.3 待更新</div></div>
   <div class="info-card"><div class="label">交通</div><div class="value">地铁 + 打车<br>景区里靠走</div></div>
   <div class="info-card"><div class="label">预估费用</div><div class="value">人均 ¥600–800<br>（不含住宿）</div></div>
 </div>
@@ -501,11 +539,12 @@ function overviewContent() {
 <div class="day-list">${DAYS.filter(d=>d.id>=1&&d.id<=4).map(d=>`<div class="card" onclick="go(${d.id})"><div class="name"><span class="dot" style="background:${d.color}"></span><span class="nb">${d.label} ·</span> ${d.title.split(' → ').map((x,i)=>'<span class="nb">'+(i?'→ ':'')+x+'</span>').join(' ')}</div><div class="desc">${d.date}</div></div>`).join('')}<div class="card" onclick="go(5)"><div class="name"><span class="dot" style="background:#3a3a3c"></span>☕ 咖啡清单</div><div class="desc">12 家备选，都在 1.1 / 1.2 的路线上或附近</div></div></div>
 <div class="section-head">要提前做的事</div>
 <div class="pay-summary urgent"><h4>🔴 最急 · 净慈寺跨年票</h4>12-28 至 12-30 每天 07:00–16:00，净慈寺济公殿（南山路 56 号）现场买。10 元/人，每人限 3 张，共 5000 张，售完即止；暂停优惠，年票不通用。12-28 当天就能去。</div>
-<div class="pay-summary"><h4>1 · 灵隐飞来峰预约</h4>免票但要实名预约：微信 / 支付宝「杭州灵隐飞来峰」小程序，提前 7 日 08:00 放号。12.31 的号 12.24 08:00 已放，现在去查余号；没号就改法喜寺。</div>
-<div class="pay-summary"><h4>2 · 门票</h4>雷峰塔 40 · 法喜寺 10 · 净慈寺 10 · 云栖竹径 8。茶博、浙博、浴鹄湾、乌龟潭、茅家埠、九溪都免费。</div>
-<div class="pay-summary"><h4>3 · 天气</h4><span class="warn">1.1–1.2 最低 −2℃</span>，九溪溪边和背阴处会结霜，穿防滑鞋；12.31 日落 17:08。</div>
+<div class="pay-summary"><h4>1 · 千禧退房（1.2 下午）</h4>退房时间提前和前台确认（能否延到 13:00–14:00）。行李：寄前台的话晚上还得回来取（多绕 8 km），更方便是带走——天目里 B1 有少量免费寄存柜，先到先得。1.2 晚住宿自行安排。</div>
+<div class="pay-summary"><h4>2 · 门票</h4>雷峰塔 40 · 净慈寺 10 · 岳王庙 25（备选）· 云栖竹径 8（备选）。玛瑙寺、静逸别墅、曲院风荷、西泠印社、浙博、茶博、浴鹄湾、乌龟潭、茅家埠、九溪都免费。</div>
+<div class="pay-summary"><h4>3 · 楼外楼午市</h4>10:30–14:30，12:45 前到或先取号；人均 ¥150–300。</div>
+<div class="pay-summary"><h4>4 · 天气</h4><span class="warn">1.1–1.2 最低 −2℃</span>，九溪溪边和背阴处会结霜，穿防滑鞋；12.31 日落 17:08。</div>
 <div class="section-head">这次没排的</div>
-<div class="pay-summary">西溪湿地：单程 30 分钟以上，会吃掉半天。<br>宋城：演出场次固定、票价高，和西湖主线不搭。<br>湘湖 / 良渚：太远，留给下次。<br>灵隐没约上 → 法喜寺 + 天竺路；断桥太挤 → 北山街或直接湖滨。</div>
+<div class="pay-summary">西溪湿地：单程 30 分钟以上，会吃掉半天。<br>宋城：演出场次固定、票价高，和西湖主线不搭。<br>湘湖 / 良渚：太远，留给下次。<br>灵隐飞来峰：要提前 7 日 08:00 实名预约、单程 40 分钟，12.31 上午换成葛岭路（玛瑙寺—静逸别墅—曲院风荷—西泠印社）更顺路，这次不排。<br>断桥若太挤 → 直接改北山街或湖滨（备选，不是删掉）。</div>
 <div class="section-head">地图图例</div>
 <div class="pay-summary"><b>颜色按天</b>：<span class="sw" style="background:#ff9500"></span>12.31 <span class="sw" style="background:#34c759"></span>1.1 <span class="sw" style="background:#af52de"></span>1.2 <span class="sw" style="background:#0071e3"></span>1.3<br><b>图标按类型</b>（圆内字 = 类型；圆圈颜色按天）：
 <div class="legend">
@@ -605,13 +644,16 @@ function showDay(idx) {
   clearMap();
   if (idx === 0) {
     const pts = [];
-    DAYS.forEach(d => d.locations.forEach(l => { if(l.lat) pts.push(l.g); }));
-    if(pts.length) map.fitBounds(pts, {padding:[30,30]});
-    DAYS.slice(1).forEach(d => {
+    DAYS.filter(d=>d.id>=1&&d.id<=4).forEach(d => d.locations.forEach(l => { if(l.lat && l.time!=='—') pts.push(l.g); }));
+    if(pts.length) map.fitBounds(pts, {padding:[30,30], maxZoom:13});
+    DAYS.filter(d=>d.id>=1&&d.id<=4).forEach(d => {
+      const seq = [];
       d.locations.filter(l=>l.time!=='—').forEach(l => {
-        const m = L.circleMarker(l.g, { radius:4, fillColor:d.color, color:'#fff', weight:1.5, fillOpacity:.9 }).addTo(map).bindPopup(`<b>${l.name}</b><br><span style="color:#86868b">${d.label}</span>`);
+        const m = L.circleMarker(l.g, { radius:4.5, fillColor:d.color, color:'#fff', weight:1.5, fillOpacity:.9 }).addTo(map).bindPopup(`<b>${l.name}</b><br><span style="color:#86868b">${d.label}</span>`);
         markers.push(m);
+        seq.push(l.g);
       });
+      if(seq.length>1) { const pl = L.polyline(seq, { color:d.color, weight:1.5, opacity:.45, dashArray:'4,4' }).addTo(map); polylines.push(pl); }
     });
     return;
   }
@@ -719,7 +761,7 @@ DAYS.forEach(d => {
   const btn = document.createElement('button');
   btn.className = 'tab' + (d.id===0?' active':'');
   btn.dataset.day = d.id;
-  btn.textContent = d.label;
+  btn.innerHTML = (d.id>=1 && d.id<=4 ? '<span class="tdot" style="background:'+d.color+'"></span>' : '') + d.label;
   tabsEl.appendChild(btn);
 });
 
